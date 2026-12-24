@@ -1,269 +1,513 @@
-.clock-date-widget { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--muted-strong); }
-.clock-date-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 8px; border: 0; border-radius: 9px; background: transparent; color: inherit; cursor: pointer; font-size: inherit; white-space: nowrap; }
-.clock-date-trigger:hover { background: var(--surface-soft); color: var(--text); }
-.date-lunar .clock-date-trigger { display: grid; grid-template-columns: auto 1fr; gap: 2px 7px; text-align: left; }
-.date-lunar .clock-date-trigger > svg { grid-row: span 2; }
-.clock-lunar-text { color: var(--muted); font-size: 10px; }
-.date-card .clock-date-trigger { border: 1px solid var(--line); background: var(--surface-solid); box-shadow: var(--shadow-soft); }
-.time-inline.clock-lcd > strong { font-family: ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .1em; padding: 5px 8px; background: var(--accent-soft); color: var(--clock-color); border: 1px solid var(--line); border-radius: 5px; }
-.clock-analog-display { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.clock-face { display: inline-block; position: relative; flex: 0 0 30px; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-solid); }
-.clock-face::after { content: ""; position: absolute; left: 13px; top: 13px; width: 3px; height: 3px; border-radius: 50%; background: var(--clock-color); }
-.clock-hand { position: absolute; left: 13px; bottom: 50%; width: 2px; border-radius: 2px; background: var(--text); transform-origin: bottom center; }
-.clock-hand.hour { height: 8px; }
-.clock-hand.minute { height: 11px; }
-.clock-hand.second { height: 12px; width: 1px; background: var(--clock-color); }
-.clock-analog .clock-mark { display: none; }
-@keyframes calendarPopoverIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+/* ==========================================================================
+   时钟、历法、世界时钟与万年历样式 (支持 hero 旗舰变体 & topbar 紧凑变体)
+   ========================================================================== */
+
+.clock-date-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-secondary);
 }
 
-@keyframes calendarPopoverOut {
-  from {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.96) translateY(-4px);
-  }
+/* 旗舰首屏变体 (Grand Command Deck) */
+.clock-date-widget.variant-hero {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
 }
 
-.calendar-popover {
-  z-index: 50;
-  width: min(354px, calc(100vw - 16px));
-  max-height: var(--radix-popover-content-available-height);
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface-solid);
-  color: var(--text);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.08);
-  font-size: 12px;
-  transform-origin: var(--radix-popover-content-transform-origin);
-  transition: height 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
-}
-
-.calendar-popover[data-state="open"] {
-  animation: calendarPopoverIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.calendar-popover[data-state="closed"] {
-  animation: calendarPopoverOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; }
-.calendar-month-selects { display: flex; gap: 6px; min-width: 0; }
-.calendar-month-selects .themed-select-trigger { background: var(--surface-soft); border-radius: 8px; min-height: 34px; padding: 0 7px; max-width: 112px; width: auto; }
-.calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-.calendar-weekdays { text-align: center; color: var(--muted); margin-bottom: 5px; line-height: 24px; }
-.calendar-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 42px; padding: 4px 1px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
-.calendar-day strong { font-weight: 550; font-size: 13px; }
-.calendar-day small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 9px; }
-.calendar-day.outside { opacity: .5; }
-.calendar-day.today { border-color: var(--accent); }
-.calendar-day:hover { background: var(--surface-soft); }
-.calendar-day.selected { background: var(--accent-soft); color: var(--accent-strong); opacity: 1; }
-.calendar-day.disabled { cursor: default; }
-.calendar-day .calendar-special, .calendar-special { color: var(--accent-strong); }
-.calendar-details { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 12px 4px; border-top: 1px solid var(--line); line-height: 1.5; }
-.calendar-footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 7px; color: var(--muted); }
-.calendar-footer small { font-size: 10px; }
-.calendar-footer .quiet-button { min-height: 30px; padding: 0 8px; font-size: 11px; }
-.calendar-popover button:disabled { opacity: .35; cursor: not-allowed; }
-.calendar-loading { padding: 30px 12px; text-align: center; color: var(--muted); }
-.clock-settings { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
-.clock-settings-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-.clock-settings-heading h3 { margin: 0; font-size: 15px; }
-.clock-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 14px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); font-size: 12px; }
-.clock-preview > span { color: var(--muted); }
-@media (max-width: 700px) {
-  .topbar .clock-date-widget { gap: 4px; }
-  .topbar .clock-date-text, .topbar .clock-lunar-text { display: none; }
-  .topbar .date-lunar .clock-date-trigger { display: inline-flex; }
-  .topbar .clock-date-trigger { padding-inline: 5px; }
-  .topbar .clock-mark { display: none; }
-  .topbar .time-inline { gap: 4px; }
-  .calendar-popover { padding: 10px; }
-  .clock-preview .clock-date-widget { flex-wrap: wrap; }
-}
-
-/* 可点击时间触发器 */
-.clock-time-trigger {
+.clock-time-trigger,
+.clock-date-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 36px;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 9px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   cursor: pointer;
   font-size: inherit;
   white-space: nowrap;
-  transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color var(--dur-fast) var(--ease-effect),
+    border-color var(--dur-fast) var(--ease-effect),
+    color var(--dur-fast) var(--ease-effect),
+    transform 140ms var(--ease-snappy);
 }
-.clock-time-trigger:hover {
-  background: var(--surface-soft);
-  color: var(--text);
-  transform: translateY(-1px);
+.clock-time-trigger:hover,
+.clock-date-trigger:hover {
+  background: var(--bg-subtle);
+  color: var(--text-ink);
 }
-.clock-time-trigger:active {
-  transform: translateY(0);
+.clock-time-trigger:active,
+.clock-date-trigger:active {
+  transform: scale(0.985);
 }
 
-.world-clock-popover {
-  z-index: 50;
-  width: min(540px, calc(100vw - 16px));
-  max-height: min(600px, calc(100dvh - 36px));
+/* Hero 态时间触发器：雕塑感大时钟 */
+.variant-hero .clock-time-trigger {
+  padding: 6px 10px 6px 0;
+  min-height: 56px;
+  border-radius: var(--radius-item);
+}
+.variant-hero .clock-time-trigger:hover {
+  padding-inline: 10px;
+  margin-left: -10px;
+}
+.variant-hero .time-inline strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-clock-hero);
+  font-weight: 680;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--text-ink);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.variant-hero .clock-mark {
+  display: none;
+}
+.hero-clock-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: var(--fs-meta);
+  font-weight: 550;
+  margin-left: 6px;
+}
+
+/* Hero 态日期与农历触发器 */
+.variant-hero .clock-date-trigger {
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.variant-hero .clock-date-trigger:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-ink);
+}
+
+/* 3 种日期主题样式 */
+.date-lunar .clock-date-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.clock-lunar-text {
+  color: var(--luxury-accent);
+  font-size: var(--fs-meta);
+  font-weight: 550;
+}
+.date-card .clock-date-trigger {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-ink);
+  font-weight: 550;
+}
+
+/* 6 种时钟样式在 Topbar 与 Hero 均完整生效 */
+.time-inline {
+  --clock-color: var(--accent);
+}
+.time-inline strong {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--text-ink);
+  font-weight: 650;
+}
+.time-inline.clock-flip strong {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--clock-color);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 -2px 0 var(--border-strong);
+}
+.time-inline.clock-ticker strong {
+  color: var(--clock-color);
+  letter-spacing: 0.02em;
+}
+.time-inline.clock-glow strong {
+  color: var(--clock-color);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--clock-color) 42%, transparent);
+}
+.time-inline.clock-lcd > strong {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  background: var(--accent-soft);
+  color: var(--clock-color);
+  border: 1px solid color-mix(in srgb, var(--clock-color) 30%, var(--border-subtle));
+  border-radius: 10px;
+}
+
+/* 数字动画槽 */
+.clock-digits { display: inline-flex; align-items: center; white-space: pre; }
+.time-inline .clock-cell,
+.time-inline .clock-separator { display: inline-block; position: relative; height: 1.25em; }
+.time-inline .clock-cell { width: 0.64em; overflow: hidden; }
+.time-inline .clock-separator { width: 0.44em; }
+.time-inline .clock-number { position: absolute; inset: 0; display: inline-block; text-align: center; transform-origin: center; }
+.time-inline .clock-period { display: inline-block; position: relative; height: 1.25em; width: 1.1em; }
+
+/* 模拟表盘时钟 */
+.clock-analog-display { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.clock-face {
+  display: inline-block;
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+.variant-hero .clock-face {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+}
+.clock-face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--clock-color);
+}
+.clock-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--text-ink);
+  transform-origin: bottom center;
+}
+.clock-hand.hour { height: 26%; }
+.clock-hand.minute { height: 36%; }
+.clock-hand.second { height: 40%; width: 1.5px; margin-left: -0.75px; background: var(--clock-color); }
+.clock-analog .clock-mark { display: none; }
+
+/* ==========================================================================
+   弹层动画与万年历 Popover (320px 窄窗支持整列横向滚动，保留 44px 日格)
+   ========================================================================== */
+
+@keyframes calendarPopoverIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes calendarPopoverOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.96) translateY(-4px); }
+}
+
+.calendar-popover {
+  z-index: 55;
+  width: min(372px, calc(100vw - 16px));
+  max-height: min(560px, var(--radix-popover-content-available-height));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface-solid);
-  color: var(--text);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--glass-overlay-bg);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  font-size: var(--fs-meta);
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+.calendar-popover[data-state="open"] {
+  animation: calendarPopoverIn 200ms var(--ease-snappy) forwards;
+}
+.calendar-popover[data-state="closed"] {
+  animation: calendarPopoverOut 140ms var(--ease-effect) forwards;
+}
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calendar-month-selects {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.calendar-month-selects .themed-select-trigger {
+  background: var(--bg-subtle);
+  border-color: var(--border-subtle);
+  border-radius: 9px;
+  min-height: 36px;
+  padding: 0 9px;
+  width: auto;
+}
+
+.calendar-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.calendar-grid-inner {
+  min-width: 308px;
+}
+.calendar-scroll-hint {
+  display: none;
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(42px, 1fr));
+  gap: 4px;
+}
+.calendar-weekdays {
+  text-align: center;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+  line-height: 24px;
+}
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 42px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-ink);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-effect), border-color var(--dur-fast) var(--ease-effect);
+}
+.calendar-day strong {
+  font-weight: 600;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+/* 唯一微型字号例外：>=11px 且字重 >=500 */
+.calendar-day small {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+.calendar-day.outside { opacity: 0.45; }
+.calendar-day.today { border-color: var(--accent); }
+.calendar-day:hover { background: var(--bg-subtle); }
+.calendar-day.selected {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  color: var(--accent-strong);
+  opacity: 1;
+}
+.calendar-day.disabled { cursor: default; }
+.calendar-day .calendar-special,
+.calendar-special {
+  color: var(--luxury-accent);
+  font-weight: 600;
+}
+
+.calendar-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 12px 4px 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.calendar-details strong { color: var(--text-ink); }
+.calendar-details > span { color: var(--text-secondary); font-size: 13px; }
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+.calendar-footer small { font-size: var(--fs-meta); }
+.calendar-footer .quiet-button { min-height: 34px; padding: 0 12px; font-size: var(--fs-meta); }
+
+/* 320–359px 窄窗显示滚动提示 */
+@media (max-width: 359px) {
+  .calendar-popover { padding: 12px; }
+  .calendar-scroll-hint { display: block; }
+}
+
+/* ==========================================================================
+   世界时钟 Popover
+   ========================================================================== */
+
+.world-clock-popover {
+  z-index: 55;
+  width: min(560px, calc(100vw - 16px));
+  max-height: min(620px, calc(100dvh - 36px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--glass-overlay-bg);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   font-size: 13px;
   transform-origin: var(--radix-popover-content-transform-origin);
-  will-change: transform, opacity;
 }
-
 .world-clock-popover[data-state="open"] {
-  animation: calendarPopoverIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: calendarPopoverIn 200ms var(--ease-snappy) forwards;
 }
-
 .world-clock-popover[data-state="closed"] {
-  animation: calendarPopoverOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-
-.world-clock-popover .world-clock-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@media (max-width: 520px) {
-  .world-clock-popover .world-clock-grid {
-    grid-template-columns: 1fr;
-  }
+  animation: calendarPopoverOut 140ms var(--ease-effect) forwards;
 }
 
 .world-clock-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .world-clock-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--accent-strong);
-  font-size: 11px;
+  font-size: var(--fs-meta);
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 .world-clock-heading {
   margin: 0;
-  font-size: 19px;
+  font-family: var(--font-display);
+  font-size: var(--fs-section);
   font-weight: 650;
 }
 
-/* 世界时钟卡片网格 */
 .world-clock-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
+@media (max-width: 520px) {
+  .world-clock-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 .world-clock-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px 12px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface-soft);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  padding: 16px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  transition: transform 180ms var(--ease-snappy), border-color var(--dur-fast) var(--ease-effect);
 }
 .world-clock-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--card-hover-shadow);
+  border-color: var(--border-strong);
 }
 .world-clock-card.night {
-  background: color-mix(in srgb, var(--surface-soft) 85%, #080d1a);
+  background: color-mix(in srgb, var(--bg-subtle) 86%, #0b0e14);
 }
 
 .world-clock-meta {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 8px;
   width: 100%;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .world-clock-city strong {
   display: block;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-body);
+  font-weight: 650;
+  color: var(--text-ink);
 }
 .world-clock-city small {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-meta);
 }
 .world-clock-daynight {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 6px;
-  border-radius: 999px;
-  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-meta);
   font-weight: 550;
+  white-space: nowrap;
 }
 .world-clock-daynight.is-day {
-  background: color-mix(in srgb, #f59e0b 16%, transparent);
-  color: #d97706;
+  background: var(--luxury-accent-soft);
+  color: var(--luxury-accent);
 }
 .world-clock-daynight.is-night {
-  background: color-mix(in srgb, #6366f1 16%, transparent);
-  color: #6366f1;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 
-/* 拟物指针表盘 */
-.analog-dial-wrapper {
-  margin: 6px 0 14px;
-}
+.analog-dial-wrapper { margin: 6px 0 12px; }
 .analog-dial {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--card-border) 80%, white), color-mix(in srgb, var(--card-border) 60%, transparent));
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.15);
-  padding: 4px;
-  box-sizing: border-box;
+  background: var(--border-strong);
+  padding: 3px;
 }
 .analog-dial-face {
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--surface-solid) 60%, var(--surface-soft) 100%);
-  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.14);
+  background: var(--bg-surface);
   overflow: hidden;
 }
-
-/* 刻度线 */
 .analog-mark {
   position: absolute;
   left: 50%;
@@ -271,18 +515,16 @@
   width: 1.5px;
   height: 6px;
   margin-left: -0.75px;
-  background: var(--muted);
-  transform-origin: 50% 48px;
+  background: var(--text-muted);
+  transform-origin: 50% 47px;
   border-radius: 1px;
 }
 .analog-mark.major {
   width: 2px;
   height: 8px;
   margin-left: -1px;
-  background: var(--text);
+  background: var(--text-ink);
 }
-
-/* 指针 */
 .analog-hand {
   position: absolute;
   left: 50%;
@@ -290,38 +532,18 @@
   transform-origin: bottom center;
   border-radius: 2px;
 }
-.analog-hand-hour {
-  width: 3.5px;
-  height: 28px;
-  margin-left: -1.75px;
-  background: var(--text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
-  z-index: 2;
-}
-.analog-hand-minute {
-  width: 2.5px;
-  height: 40px;
-  margin-left: -1.25px;
-  background: color-mix(in srgb, var(--text) 88%, transparent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-  z-index: 3;
-}
-.analog-hand-second {
-  width: 1.5px;
-  height: 44px;
-  margin-left: -0.75px;
-  background: #ef4444;
-  z-index: 4;
-}
+.analog-hand-hour { width: 3px; height: 26px; margin-left: -1.5px; background: var(--text-ink); z-index: 2; }
+.analog-hand-minute { width: 2px; height: 38px; margin-left: -1px; background: var(--text-secondary); z-index: 3; }
+.analog-hand-second { width: 1.5px; height: 42px; margin-left: -0.75px; background: var(--status-err-dot); z-index: 4; }
 .analog-hand-second::after {
   content: "";
   position: absolute;
   top: 100%;
   left: 50%;
   width: 2.5px;
-  height: 10px;
+  height: 9px;
   margin-left: -1.25px;
-  background: #ef4444;
+  background: var(--status-err-dot);
   border-radius: 1px;
 }
 .analog-center-cap {
@@ -329,51 +551,81 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #ef4444;
-  border: 1.5px solid var(--surface-solid);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background: var(--status-err-dot);
+  border: 1.5px solid var(--bg-surface);
   z-index: 5;
 }
 
-/* 数字化时间与底部 */
 .world-clock-digital {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .digital-time {
   font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: 0.05em;
+  font-weight: 680;
+  color: var(--text-ink);
+  letter-spacing: 0.04em;
 }
 .digital-weekday {
-  font-size: 11px;
-  color: var(--muted);
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
 }
 .world-clock-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 11px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: var(--fs-meta);
 }
 
-/* 响应式世界时钟 */
-@media (max-width: 720px) {
-  .world-clock-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* 后台时钟设置区块 */
+.clock-settings {
+  margin-top: 22px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 18px;
 }
-@media (max-width: 480px) {
-  .world-clock-grid {
-    grid-template-columns: 1fr;
-  }
+.clock-settings-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.clock-settings-heading h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text-ink);
+}
+.clock-settings-switches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.clock-settings-switches .switch-row { margin-bottom: 0; }
+
+/* 子页顶栏小屏紧凑态 */
+@media (max-width: 639px) {
+  .topbar .clock-date-widget { gap: 2px; }
+  .topbar .clock-date-text,
+  .topbar .clock-lunar-text { display: none; }
+  .topbar .clock-date-trigger,
+  .topbar .clock-time-trigger { padding: 4px 6px; }
+  .topbar .clock-mark { display: none; }
+  .clock-settings-switches { grid-template-columns: minmax(0, 1fr); }
+  .variant-hero .hero-clock-cue { display: none; }
 }

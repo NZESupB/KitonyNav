@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Popover } from "radix-ui";
-import { Globe2 } from "lucide-react";
+import { Globe2, X } from "lucide-react";
 import { fetchClientNetwork } from "../../api";
 import { isPublicAddress, publicStunAddress } from "../../lib/network";
 import { useVisitorGeo } from "../../hooks/use-visitor-geo";
@@ -18,6 +18,7 @@ export function NetworkPanel() {
       .catch(() => { if (!controller.signal.aborted) setHttpInfo({ status: "unavailable" }); });
     return () => controller.abort();
   }, []);
+
   useEffect(() => {
     if (typeof RTCPeerConnection === "undefined") return;
     let active = true;
@@ -52,7 +53,7 @@ export function NetworkPanel() {
       <Popover.Trigger asChild>
         <button type="button" className="network-float" aria-label="网络出口信息">
           <span className="network-float-summary">
-            <span className="network-float-mark"><Globe2 size={14} /></span>
+            <span className="network-float-mark" aria-hidden="true"><Globe2 size={14} /></span>
             <span className="network-pill" title={location}>{location}</span>
             <span className="network-pill network-pill-ip" title={ipAddress}>{ipAddress}</span>
             <span className="network-float-source">{ipFamily}</span>
@@ -61,8 +62,19 @@ export function NetworkPanel() {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="network-popover" side="top" sideOffset={10} collisionPadding={12} aria-label="网络出口信息详情">
+          <div className="popover-header-row">
+            <h3 className="popover-header-title">
+              <Globe2 size={16} aria-hidden="true" />
+              网络出口信息
+            </h3>
+            <Popover.Close asChild>
+              <button type="button" className="icon-button subtle" aria-label="关闭网络出口详情">
+                <X size={16} />
+              </button>
+            </Popover.Close>
+          </div>
           <dl className="network-float-details">
-            <div><dt>IP 地址</dt><dd>{ipAddress}</dd></div>
+            <div><dt>IP 地址</dt><dd className="mono">{ipAddress} ({ipFamily})</dd></div>
             <div><dt>位置</dt><dd>{location}</dd></div>
             <div><dt>运营商</dt><dd>{operator}</dd></div>
             <div><dt>UA</dt><dd title={userAgent}>{userAgent}</dd></div>
