@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Popover } from "radix-ui";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   buildCalendarMonth,
   calendarMax,
@@ -35,10 +36,8 @@ function CalendarPopover({ today }: { today: string }) {
   const [details, setDetails] = useState<CalendarDay>(() => getCalendarDay(selected));
   const grid = useRef<HTMLDivElement>(null);
 
-  // 视图年月切换时，先以极速基础公历占位，再异步加载完整农历与节气数据
   useEffect(() => {
     let active = true;
-    // 立即更新为基础或已有缓存的公历网格
     setCells(buildCalendarMonth(year, month));
 
     void fetchCalendarMonthAsync(year, month).then((fullCells) => {
@@ -52,17 +51,18 @@ function CalendarPopover({ today }: { today: string }) {
     };
   }, [year, month]);
 
-  // 选中日期变化时，更新下方详情卡片
   useEffect(() => {
     let active = true;
     setDetails(getCalendarDay(selected));
-    void loadLunarModule().then((SolarClass) => {
-      if (active) {
-        setDetails(computeLunarForDay(selected, SolarClass));
-      }
-    }).catch(() => {
-      // 保持基础日期展示
-    });
+    void loadLunarModule()
+      .then((SolarClass) => {
+        if (active) {
+          setDetails(computeLunarForDay(selected, SolarClass));
+        }
+      })
+      .catch(() => {
+        // 保持基础日期展示
+      });
 
     return () => {
       active = false;
@@ -73,9 +73,11 @@ function CalendarPopover({ today }: { today: string }) {
     setFocused(key);
     setView(key.slice(0, 7));
     if (focus) {
-      requestAnimationFrame(() =>
-        grid.current?.querySelector<HTMLButtonElement>(`[data-day="${key}"]`)?.focus()
-      );
+      requestAnimationFrame(() => {
+        const target = grid.current?.querySelector<HTMLButtonElement>(`[data-day="${key}"]`);
+        target?.focus();
+        target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      });
     }
   };
 
@@ -142,57 +144,67 @@ function CalendarPopover({ today }: { today: string }) {
         >
           <ChevronRight size={18} />
         </button>
+        <Popover.Close asChild>
+          <button type="button" className="icon-button subtle" aria-label="关闭万年历">
+            <X size={16} />
+          </button>
+        </Popover.Close>
       </div>
 
-      <div className="calendar-weekdays" aria-hidden="true">
-        {["一", "二", "三", "四", "五", "六", "日"].map((day) => (
-          <span key={day}>{day}</span>
-        ))}
-      </div>
+      <p className="calendar-scroll-hint">左右滑动查看完整周列</p>
+      <div className="calendar-scroll-wrap">
+        <div className="calendar-grid-inner">
+          <div className="calendar-weekdays" aria-hidden="true">
+            {["一", "二", "三", "四", "五", "六", "日"].map((day) => (
+              <span key={day}>{day}</span>
+            ))}
+          </div>
 
-      <div
-        className="calendar-grid"
-        ref={grid}
-        role="group"
-        aria-label={`${year}年${month}月日期，方向键切换日期`}
-      >
-        {cells.map((day, index) =>
-          day ? (
-            <button
-              type="button"
-              key={day.key}
-              data-day={day.key}
-              className={`calendar-day ${day.month === month ? "" : "outside"} ${
-                day.key === today ? "today" : ""
-              } ${day.key === selected ? "selected" : ""}`}
-              tabIndex={day.key === focused ? 0 : -1}
-              aria-pressed={day.key === selected}
-              aria-current={day.key === today ? "date" : undefined}
-              aria-label={`${day.year}年${day.month}月${day.day}日${
-                day.lunar ? `，农历${day.lunar}` : ""
-              }${day.solarTerm ? `，${day.solarTerm}` : ""}${
-                day.festivals.length ? `，${day.festivals.join("、")}` : ""
-              }`}
-              onFocus={() => setFocused(day.key)}
-              onKeyDown={(event) => onKeyDown(event, day.key)}
-              onClick={() => {
-                setSelected(day.key);
-                focusDay(day.key);
-              }}
-            >
-              <strong>{day.day}</strong>
-              <small
-                className={
-                  day.solarTerm || day.festivals.length ? "calendar-special" : ""
-                }
-              >
-                {day.solarTerm || day.festivals[0] || day.lunarShort || "·"}
-              </small>
-            </button>
-          ) : (
-            <span className="calendar-day disabled" key={`empty-${index}`} />
-          )
-        )}
+          <div
+            className="calendar-grid"
+            ref={grid}
+            role="group"
+            aria-label={`${year}年${month}月日期，方向键切换日期`}
+          >
+            {cells.map((day, index) =>
+              day ? (
+                <button
+                  type="button"
+                  key={day.key}
+                  data-day={day.key}
+                  className={`calendar-day ${day.month === month ? "" : "outside"} ${
+                    day.key === today ? "today" : ""
+                  } ${day.key === selected ? "selected" : ""}`}
+                  tabIndex={day.key === focused ? 0 : -1}
+                  aria-pressed={day.key === selected}
+                  aria-current={day.key === today ? "date" : undefined}
+                  aria-label={`${day.year}年${day.month}月${day.day}日${
+                    day.lunar ? `，农历${day.lunar}` : ""
+                  }${day.solarTerm ? `，${day.solarTerm}` : ""}${
+                    day.festivals.length ? `，${day.festivals.join("、")}` : ""
+                  }`}
+                  onFocus={() => setFocused(day.key)}
+                  onKeyDown={(event) => onKeyDown(event, day.key)}
+                  onClick={() => {
+                    setSelected(day.key);
+                    focusDay(day.key);
+                  }}
+                >
+                  <strong>{day.day}</strong>
+                  <small
+                    className={
+                      day.solarTerm || day.festivals.length ? "calendar-special" : ""
+                    }
+                  >
+                    {day.solarTerm || day.festivals[0] || day.lunarShort || "·"}
+                  </small>
+                </button>
+              ) : (
+                <span className="calendar-day disabled" key={`empty-${index}`} />
+              )
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="calendar-details" aria-live="polite">

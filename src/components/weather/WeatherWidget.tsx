@@ -12,11 +12,13 @@ import {
   CloudSun,
   Compass,
   Droplets,
+  MapPin,
   Moon,
   RefreshCw,
   Sun,
   Thermometer,
   Wind,
+  X,
 } from "lucide-react";
 import { useWeather } from "../../hooks/use-weather";
 import { describeWeather, type WeatherIconType } from "../../lib/weather";
@@ -71,7 +73,13 @@ function formatObservedTime(observedAt: string): string {
   }
 }
 
-export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
+export function WeatherWidget({
+  fallbackCity,
+  variant = "topbar",
+}: {
+  fallbackCity?: string;
+  variant?: "topbar" | "hero";
+}) {
   const { data, isLoading, isError, error, refetch, isFetching } = useWeather(fallbackCity);
 
   const weatherDesc = useMemo(() => {
@@ -82,48 +90,122 @@ export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
   const placeName = data?.place || fallbackCity?.trim() || "当前位置";
   const hasData = Boolean(data && weatherDesc);
 
+  const triggerNode =
+    variant === "hero" ? (
+      <button
+        type="button"
+        className="hero-weather-trigger"
+        aria-label={`查看${placeName}天气详情`}
+        title={!hasData && isError ? error?.message || "天气不可用" : `${placeName}天气详情`}
+      >
+        <div className="hero-weather-top">
+          <span className="hero-weather-kicker">
+            <MapPin size={13} aria-hidden="true" />
+            实时气象
+          </span>
+          <span className="hero-weather-hint">详情</span>
+        </div>
+
+        {hasData && data && weatherDesc ? (
+          <>
+            <div className="hero-weather-main">
+              <div className="hero-weather-temp-group">
+                <span className="hero-weather-temp">{Math.round(data.temperature)}°C</span>
+                <div className="hero-weather-meta">
+                  <span className="hero-weather-place">{data.place}</span>
+                  <span className="hero-weather-desc">{weatherDesc.label}</span>
+                </div>
+              </div>
+              <span className="hero-weather-icon-wrap" aria-hidden="true">
+                <WeatherIcon type={weatherDesc.icon} size={28} />
+              </span>
+            </div>
+            <div className="hero-weather-footer">
+              <span className="hero-weather-stat">
+                <Thermometer size={13} aria-hidden="true" />
+                体感 {Math.round(data.apparentTemperature)}°C
+              </span>
+              <span className="hero-weather-stat">
+                <Compass size={13} aria-hidden="true" />
+                {Math.round(data.min)}° ~ {Math.round(data.max)}°C
+              </span>
+              <span className="hero-weather-stat">
+                <Droplets size={13} aria-hidden="true" />
+                湿度 {Math.round(data.humidity)}%
+              </span>
+            </div>
+          </>
+        ) : isLoading ? (
+          <div className="hero-weather-main">
+            <div className="hero-weather-temp-group">
+              <span className="weather-skeleton-block hero-temp" />
+              <div className="hero-weather-meta">
+                <span className="hero-weather-place">{placeName}</span>
+                <span className="hero-weather-desc">正在获取气象…</span>
+              </div>
+            </div>
+            <span className="hero-weather-icon-wrap" aria-hidden="true">
+              <Cloud size={26} className="weather-icon-loading" />
+            </span>
+          </div>
+        ) : (
+          <div className="hero-weather-main">
+            <div className="hero-weather-temp-group">
+              <div className="hero-weather-meta">
+                <span className="hero-weather-place">{placeName}</span>
+                <span className="hero-weather-desc">天气暂不可用 · 点击重试</span>
+              </div>
+            </div>
+            <span className="hero-weather-icon-wrap" aria-hidden="true">
+              <CloudOff size={24} />
+            </span>
+          </div>
+        )}
+      </button>
+    ) : (
+      <button
+        type="button"
+        className="weather-inline weather-trigger"
+        aria-label={`${placeName}天气详情`}
+        title={!hasData && isError ? error?.message || "天气不可用" : `${placeName}天气`}
+      >
+        {hasData && data && weatherDesc ? (
+          <>
+            <WeatherIcon type={weatherDesc.icon} size={18} className="weather-icon-active" />
+            <span className="weather-place">{data.place}</span>
+            <strong className="weather-temp">{Math.round(data.temperature)}°C</strong>
+            <em className="weather-condition">{weatherDesc.label}</em>
+          </>
+        ) : isLoading ? (
+          <>
+            <Cloud size={18} className="weather-icon-loading" />
+            <span className="weather-skeleton-pill">{placeName}</span>
+            <em className="weather-skeleton-pill short">加载中</em>
+          </>
+        ) : (
+          <>
+            <CloudOff size={18} />
+            <span className="weather-place">{placeName}</span>
+            <em>不可用</em>
+          </>
+        )}
+      </button>
+    );
+
   return (
     <Popover.Root>
-      <Popover.Trigger asChild>
-        <button
-          type="button"
-          className="weather-inline weather-trigger"
-          aria-label="天气详情"
-          title={!hasData && isError ? (error?.message || "天气不可用") : `${placeName}天气`}
-        >
-          {hasData && data && weatherDesc ? (
-            <>
-              <WeatherIcon type={weatherDesc.icon} size={18} className="weather-icon-active" />
-              <span className="weather-place">{data.place}</span>
-              <strong className="weather-temp">{Math.round(data.temperature)}°C</strong>
-              <em className="weather-condition">{weatherDesc.label}</em>
-            </>
-          ) : isLoading ? (
-            <>
-              <Cloud size={18} className="weather-icon-loading" />
-              <span className="weather-skeleton-pill">{placeName}</span>
-              <em className="weather-skeleton-pill short">加载中</em>
-            </>
-          ) : (
-            <>
-              <CloudOff size={18} />
-              <span>{placeName}</span>
-              <em>天气不可用</em>
-            </>
-          )}
-        </button>
-      </Popover.Trigger>
+      <Popover.Trigger asChild>{triggerNode}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           className="weather-popover"
           side="bottom"
-          sideOffset={8}
+          align={variant === "hero" ? "end" : "center"}
+          sideOffset={10}
           collisionPadding={12}
           aria-label="天气详情面板"
         >
           {hasData && data && weatherDesc ? (
             <div className="weather-popover-content">
-              {/* 顶部：大号温度 + 天气图标 + 地点与描述 */}
               <div className="weather-hero">
                 <div className="weather-hero-left">
                   <div className="weather-hero-temp">
@@ -135,12 +217,18 @@ export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
                     <p className="weather-hero-desc">{weatherDesc.label}</p>
                   </div>
                 </div>
-                <div className="weather-hero-icon-slot">
-                  <WeatherIcon type={weatherDesc.icon} size={36} className="weather-hero-icon" />
+                <div className="weather-hero-right">
+                  <div className="weather-hero-icon-slot" aria-hidden="true">
+                    <WeatherIcon type={weatherDesc.icon} size={28} />
+                  </div>
+                  <Popover.Close asChild>
+                    <button type="button" className="icon-button subtle" aria-label="关闭天气详情">
+                      <X size={16} />
+                    </button>
+                  </Popover.Close>
                 </div>
               </div>
 
-              {/* 2 列指标小瓦片（体感、湿度、风速、今日温差） */}
               <div className="weather-tiles-grid">
                 <div className="weather-tile">
                   <div className="weather-tile-header">
@@ -177,7 +265,6 @@ export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
                 </div>
               </div>
 
-              {/* 后台刷新失败时轻量警告与重试 */}
               {isError && (
                 <div className="weather-refresh-error" role="alert">
                   <span className="weather-refresh-error-text">
@@ -194,7 +281,6 @@ export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
                 </div>
               )}
 
-              {/* 底部一行：定位/城市 · 观测时间 · 数据源 + 刷新按钮 */}
               <div className="weather-popover-footer">
                 <span className="weather-source-text">
                   {data.source === "ip" ? "按 IP 定位" : "按设置城市"} · 观测 {formatObservedTime(data.observedAt)} · Open-Meteo
@@ -207,13 +293,20 @@ export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
                   title="刷新天气"
                   aria-label="刷新天气"
                 >
-                  <RefreshCw size={14} className={isFetching ? "spin" : ""} />
+                  <RefreshCw size={15} className={isFetching ? "spin" : ""} />
                 </button>
               </div>
             </div>
           ) : isLoading ? (
-            /* 加载中骨架态 */
             <div className="weather-skeleton-card" aria-label="天气数据加载中">
+              <div className="popover-header-row">
+                <span className="popover-header-title">实时天气</span>
+                <Popover.Close asChild>
+                  <button type="button" className="icon-button subtle" aria-label="关闭天气详情">
+                    <X size={16} />
+                  </button>
+                </Popover.Close>
+              </div>
               <div className="weather-skeleton-hero">
                 <div className="weather-skeleton-block hero-temp" />
                 <div className="weather-skeleton-block hero-icon" />
@@ -227,9 +320,16 @@ export function WeatherWidget({ fallbackCity }: { fallbackCity?: string }) {
               <div className="weather-skeleton-block footer-line" />
             </div>
           ) : (
-            /* 纯错误态（无数据且报错） */
             <div className="weather-popover-error">
-              <CloudOff size={28} className="weather-error-icon" />
+              <div className="popover-header-row" style={{ width: "100%" }}>
+                <span className="popover-header-title">实时天气</span>
+                <Popover.Close asChild>
+                  <button type="button" className="icon-button subtle" aria-label="关闭天气详情">
+                    <X size={16} />
+                  </button>
+                </Popover.Close>
+              </div>
+              <CloudOff size={28} />
               <p>{error?.message || "无法获取天气数据"}</p>
               <button
                 type="button"
