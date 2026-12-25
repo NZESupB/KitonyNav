@@ -3135,7 +3135,12 @@ button.weather-inline.weather-trigger:hover {
   .danger-button,
   .themed-select-trigger,
   .search-actions .engine-select-trigger,
+  .settings-grid .engine-select-trigger,
   .search-box input,
+  .admin-login-input-row input,
+  .editor-panel input,
+  .settings-grid input,
+  .settings-form input[type="color"],
   .search-submit-btn,
   .topbar-theme,
   button.weather-inline.weather-trigger,
@@ -3148,6 +3153,9 @@ button.weather-inline.weather-trigger:hover {
   .filter-tabs button,
   .admin-tabs button {
     min-height: 44px;
+  }
+  .tactile-switch::after {
+    inset: -10px -4px;
   }
   .search-submit-btn,
   .clock-date-trigger,
