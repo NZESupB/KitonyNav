@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { Tabs } from "radix-ui";
@@ -35,6 +35,12 @@ export default function AdminPage({ data }: { data: BootstrapData }) {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [tab, setTab] = useState<AdminTabId>("categories");
+  const tabsListRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const activeEl = tabsListRef.current?.querySelector<HTMLElement>('[data-state="active"]');
+    activeEl?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+  }, [tab]);
   const [feedback, setFeedback] = useState<AdminFeedback | null>(null);
   const [tabDirty, setTabDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState<AdminTabId | null>(null);
@@ -187,7 +193,7 @@ export default function AdminPage({ data }: { data: BootstrapData }) {
 
       {session.data?.authenticated && (
         <Tabs.Root value={tab} onValueChange={(value) => requestTabChange(value as AdminTabId)}>
-          <Tabs.List className="admin-tabs" aria-label="管理分区">
+          <Tabs.List ref={tabsListRef} className="admin-tabs" aria-label="管理分区">
             {[
               { id: "categories" as const, label: "分类", icon: <LayoutGrid size={16} aria-hidden="true" /> },
               { id: "links" as const, label: "链接", icon: <Link2 size={16} aria-hidden="true" /> },

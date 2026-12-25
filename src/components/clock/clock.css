@@ -274,7 +274,7 @@
   scrollbar-width: thin;
 }
 .calendar-grid-inner {
-  min-width: 308px;
+  min-width: 332px;
 }
 .calendar-scroll-hint {
   display: none;
@@ -287,7 +287,7 @@
 .calendar-weekdays,
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(42px, 1fr));
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
   gap: 4px;
 }
 .calendar-weekdays {
@@ -303,7 +303,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 42px;
+  min-width: 44px;
   min-height: 44px;
   padding: 4px 2px;
   border: 1px solid transparent;
@@ -405,10 +405,18 @@
 }
 
 .world-clock-header {
+  position: sticky;
+  top: -20px;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin: -20px -20px 16px;
+  padding: 18px 20px 12px;
+  background: var(--glass-overlay-bg);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 .world-clock-badge {
   display: inline-flex;
@@ -617,6 +625,13 @@
   margin: 14px 0;
 }
 .clock-settings-switches .switch-row { margin-bottom: 0; }
+
+@media (any-pointer: coarse) {
+  .calendar-month-selects .themed-select-trigger,
+  .calendar-footer .quiet-button {
+    min-height: 44px;
+  }
+}
 
 /* 子页顶栏小屏紧凑态 */
 @media (max-width: 639px) {
