@@ -38,8 +38,13 @@ export default function AdminPage({ data }: { data: BootstrapData }) {
   const tabsListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const activeEl = tabsListRef.current?.querySelector<HTMLElement>('[data-state="active"]');
-    activeEl?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+    const scrollActiveTab = () => {
+      const activeEl = tabsListRef.current?.querySelector<HTMLElement>('[data-state="active"]');
+      activeEl?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+    };
+    scrollActiveTab();
+    window.addEventListener("resize", scrollActiveTab);
+    return () => window.removeEventListener("resize", scrollActiveTab);
   }, [tab]);
   const [feedback, setFeedback] = useState<AdminFeedback | null>(null);
   const [tabDirty, setTabDirty] = useState(false);
