@@ -973,6 +973,8 @@ a { color: inherit; }
 
 .hero-command-deck {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 16px;
   margin-bottom: 28px;
 }
@@ -980,6 +982,7 @@ a { color: inherit; }
 .hero-bento-row {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  min-width: 0;
   gap: 16px;
   align-items: stretch;
 }
@@ -1163,10 +1166,13 @@ a { color: inherit; }
 
 .search-wrap {
   margin: 0;
+  min-width: 0;
 }
 .search-box {
   display: flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   min-height: 64px;
   padding: 0 12px 0 20px;
   gap: 12px;
@@ -1233,6 +1239,7 @@ a { color: inherit; }
   font-weight: 500;
 }
 .search-submit-btn {
+  min-width: 44px;
   min-height: 38px;
   padding: 0 14px;
   border-radius: 11px;
@@ -1574,12 +1581,14 @@ a { color: inherit; }
   color: var(--luxury-accent);
 }
 .link-copy small {
-  overflow: hidden;
   color: var(--text-muted);
   font-size: var(--fs-meta);
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .link-trailing {
@@ -3040,14 +3049,19 @@ button.weather-inline.weather-trigger:hover {
 
   .search-box {
     min-height: 56px;
-    padding: 0 8px 0 14px;
-    gap: 8px;
+    padding: 0 6px 0 12px;
+    gap: 6px;
     border-radius: 16px;
   }
+  .search-box input {
+    min-height: 44px;
+  }
   .search-shortcut { display: none; }
-  .search-actions .engine-select-trigger { max-width: 102px; padding: 0 8px; font-size: 13px; }
-  .search-submit-btn { padding: 0 12px; }
+  .search-actions { gap: 6px; min-width: 0; }
+  .search-actions .engine-select-trigger { max-width: 96px; padding: 0 8px; font-size: 13px; }
+  .search-submit-btn { min-width: 44px; padding: 0 10px; }
   .search-submit-btn .search-submit-text { display: none; }
+  .search-meta-row { flex-wrap: wrap; gap: 4px 12px; }
 
   .link-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3120,14 +3134,29 @@ button.weather-inline.weather-trigger:hover {
   .quiet-button,
   .danger-button,
   .themed-select-trigger,
+  .search-actions .engine-select-trigger,
+  .search-box input,
+  .search-submit-btn,
   .topbar-theme,
   button.weather-inline.weather-trigger,
+  .clock-date-trigger,
+  .clock-time-trigger,
+  .panel-link,
+  .network-float,
+  .nav-row,
+  .folder-row,
   .filter-tabs button,
   .admin-tabs button {
     min-height: 44px;
   }
+  .search-submit-btn,
+  .clock-date-trigger,
+  .clock-time-trigger {
+    min-width: 44px;
+  }
   .icon-button,
-  .panel-action {
+  .panel-action,
+  .search-clear-btn {
     width: 44px;
     height: 44px;
   }

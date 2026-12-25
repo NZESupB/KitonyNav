@@ -30,7 +30,7 @@ export const LinkItemCard = memo(function LinkItemCard({
             <Sparkles size={13} className="link-featured-mark" aria-label="重点收藏" />
           )}
         </span>
-        {item.description && <small>{item.description}</small>}
+        {item.description && <small title={item.description}>{item.description}</small>}
       </span>
       <span className="link-trailing">
         {item.connectivityEnabled !== false && <LatencyBadge connectivityKey={connectivityKey.link(item.id)} />}
